@@ -42,3 +42,6 @@ next-env.d.ts
 
 # ...but the example is documentation, not a secret.
 !.env.example
+
+# Supabase CLI local link state (project ref, pooler URL)
+supabase/.temp/
