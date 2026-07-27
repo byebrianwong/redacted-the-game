@@ -1,26 +1,347 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* ===========================================================================
+   REDACTED — visual system
+
+   The conceit: you are at a desk in a dark room, handling paper. The app chrome
+   is ink-dark; anything carrying game information is a document — off-white,
+   hard-edged, faintly grained. Nothing here is rounded, because documents are
+   not rounded, and nothing glows, because paper does not glow.
+
+   Type is doing real work: IBM Plex Mono for anything procedural (clues, codes,
+   labels, counters) so it reads as typewritten evidence, and Archivo for the
+   headings that behave like rubber stamps.
+   =========================================================================== */
+
+@theme {
+  --color-ink: #0d0c0a;
+  --color-ink-raised: #16140f;
+  --color-ink-line: #2b271f;
+
+  --color-paper: #e6ddc8;
+  --color-paper-bright: #f2ecdc;
+  --color-paper-edge: #b9ad90;
+  --color-typewriter: #26221c;
+  --color-typewriter-soft: #5d554a;
+
+  --color-stamp-red: #a81e12;
+  --color-stamp-blue: #14507e;
+  --color-amber: #d9a02b;
+  --color-classified: #7a1109;
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  /* Paper grain. Inline SVG so there is no network request and no asset to ship. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Prose in the display face so it stays scannable on a phone; monospace is
+     reserved for evidence — clues, room codes, counters, timers — where it
+     signals "this is the actual material" rather than just decorating. */
+  font-family: var(--font-display);
+  /* Faint pool of light over the desk. */
+  background-image:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(217, 160, 43, 0.09) 0%,
+      rgba(13, 12, 10, 0) 60%
+    ),
+    var(--grain);
+  background-blend-mode: normal, overlay;
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-stamp-red);
+  color: var(--color-paper-bright);
+}
+
+/* --- page column --------------------------------------------------------- */
+
+/* The game is played on phones, so the column stays narrow everywhere. On a
+   wider screen it would otherwise float in the dark; the hairline edges and
+   slightly lifted surface make it read as a lit strip of desk instead. */
+.page-column {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 30rem;
+  padding-inline: 1rem;
+  padding-block: 1.5rem 4rem;
+}
+
+@media (min-width: 48rem) {
+  .page-column {
+    min-height: 100dvh;
+    border-inline: 1px solid var(--color-ink-line);
+    background-color: rgba(255, 255, 255, 0.014);
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* --- documents ---------------------------------------------------------- */
+
+.doc {
+  position: relative;
+  background-color: var(--color-paper);
+  color: var(--color-typewriter);
+  border: 1px solid var(--color-paper-edge);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 28px -14px rgba(0, 0, 0, 0.85);
+}
+
+/* Grain sits above the paper but below the content. */
+.doc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.doc > * {
+  position: relative;
+}
+
+/* The ruled header strip at the top of a case file. */
+.doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--color-paper-edge);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(38, 34, 28, 0.06) 0 6px,
+    transparent 6px 12px
+  );
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-typewriter-soft);
+}
+
+/* --- stamps ------------------------------------------------------------- */
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.3em 0.7em;
+  border: 2.5px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+  opacity: 0.92;
+  /* Uneven ink take-up, so it reads as pressed rather than printed. */
+  text-shadow: 0.5px 0.5px 0 rgba(0, 0, 0, 0.18);
+  transform: rotate(-3.5deg);
+}
+
+.stamp-red {
+  color: var(--color-stamp-red);
+}
+.stamp-blue {
+  color: var(--color-stamp-blue);
+}
+.stamp-ink {
+  color: var(--color-typewriter);
+}
+/* Legible on the dark chrome, where an ink stamp would vanish. */
+.stamp-success {
+  color: #6fbf8c;
+}
+.stamp-flat {
+  transform: none;
+}
+
+/* --- redaction ---------------------------------------------------------- */
+
+.redaction {
+  display: block;
+  background: #0b0a08;
+  /* Marker strokes do not end square. */
+  box-shadow:
+    2px 0 0 #0b0a08,
+    -2px 0 0 #0b0a08;
+}
+
+/* --- controls ----------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--color-ink-line);
+  background: var(--color-ink-raised);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 80ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+  /* Comfortably past the 44px touch target minimum. */
+  min-height: 48px;
+}
+
+.btn:hover:not(:disabled) {
+  background: #201d16;
+  border-color: #4a4335;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-stamp-red);
+  border-color: #7c1a10;
+  color: var(--color-paper-bright);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #bf2417;
+  border-color: #92200f;
+}
+
+.btn-paper {
+  background: var(--color-paper);
+  border-color: var(--color-paper-edge);
+  color: var(--color-typewriter);
+}
+
+.btn-paper:hover:not(:disabled) {
+  background: var(--color-paper-bright);
+}
+
+.field {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  background: var(--color-paper-bright);
+  border: 1px solid var(--color-paper-edge);
+  border-bottom: 2px solid var(--color-typewriter);
+  color: var(--color-typewriter);
+  font-family: var(--font-mono);
+  font-size: 1.0625rem; /* >=16px so iOS does not zoom the viewport on focus */
+  letter-spacing: 0.04em;
+}
+
+.field::placeholder {
+  color: #9a917f;
+}
+
+.field:focus {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 1px;
+}
+
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+/* --- animation ---------------------------------------------------------- */
+
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-88deg) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0) translateY(0);
+  }
+}
+
+@keyframes stamp-down {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-3.5deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1) rotate(-3.5deg);
+  }
+}
+
+@keyframes intercept-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse-warn {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-flip-in {
+  animation: flip-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  transform-origin: top center;
+}
+
+.animate-stamp {
+  animation: stamp-down 460ms cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+
+.animate-sweep {
+  animation: intercept-sweep 2.4s linear infinite;
+}
+
+.animate-warn {
+  animation: pulse-warn 1s steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

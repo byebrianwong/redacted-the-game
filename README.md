@@ -1,36 +1,138 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# REDACTED
 
-## Getting Started
+A party word game about clues, sabotage, and not being able to tell the difference.
 
-First, run the development server:
+One player sees a secret word and writes single-word clues for a teammate. Before the
+Guesser sees anything, the opposing team gets to tamper with those clues — erase one,
+swap one for a word of their own, reorder them, or do nothing at all. The Guesser is
+told that tampering is possible and is never told whether it happened.
+
+Built for phones, 4–10 players, in the same room. Rounds take two to three minutes.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install && npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It runs with no configuration at all. See [Deploying](#deploying) before putting it
+anywhere real.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Playing locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open `http://localhost:3000`, create a room, and share the four-letter code. To test on
+one machine, open the room in several **tabs** — the seat is held in `sessionStorage`,
+which is per-tab, so each tab is a different player.
 
-## Learn More
+## The secrecy model
 
-To learn more about Next.js, take a look at the following resources:
+This is the part worth understanding, because the whole game rests on it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Every payload is shaped per role on the server.** `src/lib/game/view.ts` is the only
+module allowed to serialize a round for a client. Information is hidden by never being
+put in the response, never by a client-side conditional. The integration test asserts
+against the raw JSON body — the bytes on the wire — rather than a shaped object, because
+it is the bytes that leak.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Three things it protects:
 
-## Deploy on Vercel
+1. **The secret word.** Only the Clue-giver gets it, and only during DEAL and CLUES.
+   Everyone gets it at REVEAL.
+2. **The original clues and the tamper action.** The Guessing Team must not be able to
+   tell a PASS from a SWAP. `originalText`, `wasErased`, `wasSwapped` and the action
+   record never reach them before REVEAL.
+3. **`slotIndex`.** The subtle one. Slot index is the Clue-giver's authoring order, so
+   sorting the clue list by it reconstructs the original ordering exactly — which is
+   precisely what a successful REORDER challenge is supposed to buy. Guessers therefore
+   address clues by **display position** only, and the server maps position back to slot
+   when resolving a challenge.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Underneath, every `redacted_*` table has RLS enabled with **no policies granted to
+`anon` or `authenticated`**. That denies all direct client access. The only way in is a
+route handler holding the service role key.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Live sync consequently does **not** use `postgres_changes`, which would require granting
+clients `SELECT` on those tables. It uses Realtime **broadcast** to send a contentless
+"this room changed" nudge, and each client refetches its own role-shaped view over HTTP.
+
+Player identity is a signed token (`src/lib/session.ts`) binding a player id to a room
+id. Knowing someone's player id is not enough to act as them.
+
+## Architecture
+
+```
+src/config/gameConfig.ts   every tunable number in the game
+src/data/words.ts          347 curated secret words, tagged easy/medium/hard
+src/lib/game/              pure game logic — no I/O, directly testable
+  view.ts                  THE SECRECY BOUNDARY (read this first)
+  engine.ts                the state machine; every transition lives here
+  matching.ts              guess matching with plural tolerance
+  validation.ts            clue legality
+  sabotage.ts              applying tamper actions
+  scoring.ts               round scoring
+src/lib/store/             storage behind one interface
+  memory.ts                in-process; dev and tests
+  supabase.ts              production
+src/app/api/rooms/         route handlers — the only way state changes
+supabase/migrations/       schema + RLS
+```
+
+**Phases:** `lobby → deal → clues → sabotage → guess → reveal → (next round | game_over)`
+
+**Timers need no cron.** The `state` endpoint checks the current phase deadline against
+the server clock on every read, so a steady client poll doubles as the game clock. A
+client's countdown reaching zero is a hint; the server is the only judge.
+
+**Races are handled by compare-and-set.** `updateRound(id, patch, guard)` conditions the
+write on the current phase and the `*Submitted` flags, so two clients pinging "the
+deadline passed" at the same instant cannot both advance the round, and a Lead Saboteur's
+submit racing a timer expiry cannot both record an action. On Supabase the guard becomes
+`eq(...)` clauses in the `WHERE` and Postgres arbitrates.
+
+## Balance
+
+Every gameplay number lives in `src/config/gameConfig.ts` and nothing outside it is
+hard-coded. Rooms snapshot their config at creation, so a deploy never disturbs a game
+in progress.
+
+The target is **Guessers correctly guessing 60–70% of rounds**. Tampering is seasoning,
+not the meal — the *threat* does most of the work. If playtests come in low, that file
+documents which dials to turn and in what order. Notably, raising `tamperToolsPerRound`
+above 1 is **not** the first dial; it is far too hard on Guessers and exists only for the
+Cutthroat preset.
+
+Three presets ship: Chill, Standard, Cutthroat.
+
+## Tests
+
+```bash
+npm test
+```
+
+122 tests. Unit coverage for guess matching (including the plural cases named in the
+spec), clue validation, tamper application, scoring, role rotation, and superlatives —
+plus an integration suite that drives a full round through the **real route handlers**
+with no database, asserting both the game outcome and that each role's raw response body
+contains nothing it should not.
+
+```bash
+npm run typecheck
+```
+
+## Deploying
+
+The in-memory store is dev and test only. On Vercel each function instance would get its
+own empty copy, so production needs Supabase.
+
+1. Run `supabase/migrations/0001_redacted_init.sql` against your project. Every object is
+   prefixed `redacted_` and the migration is self-contained, so it is safe on an instance
+   shared with other projects.
+2. Set the variables in `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` is server-side only.
+3. Set `REDACTED_SESSION_SECRET` to a long random string (`openssl rand -base64 32`).
+4. Deploy.
+
+Abandoned rooms can be cleared with `select redacted_cleanup_old_rooms();`. No cron is
+configured.
+
+## Not in this version
+
+Accounts, persistence between games, matchmaking with strangers, spectator links, in-app
+chat (players talk in person), localization, native apps.

@@ -1,65 +1,53 @@
-import Image from "next/image";
+import { JoinPanel } from '@/components/JoinPanel'
+import { Stamp } from '@/components/ui'
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="page-column">
+      <header className="mb-9">
+        <h1 className="font-display text-5xl font-extrabold uppercase leading-none tracking-[-0.02em] text-paper">
+          Red
+          <span className="relative">
+            {/* The title redacts itself. */}
+            <span className="invisible">acted</span>
+            <span className="redaction absolute inset-0 top-[0.12em] bottom-[0.08em]" />
+          </span>
+        </h1>
+        <p className="mt-4 text-[0.9375rem] leading-relaxed text-paper-edge">
+          One of you writes clues. The other team gets to tamper with them first. Your
+          teammate never finds out whether they did.
+        </p>
+        <div className="mt-4">
+          <Stamp tone="red">4–10 players · one phone each</Stamp>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+      </header>
+
+      <JoinPanel />
+
+      <section className="mt-10 border-t border-ink-line pt-6">
+        <h2 className="text-[0.625rem] uppercase tracking-[0.2em] text-paper-edge">
+          How a round goes
+        </h2>
+        <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-paper-edge">
+          <li>
+            <span className="font-mono text-paper">01</span> One player sees a secret word
+            and writes single-word clues for a teammate.
+          </li>
+          <li>
+            <span className="font-mono text-paper">02</span> The other team sees those
+            clues first. They may erase one, replace one with a lie, reorder them — or do
+            nothing at all.
+          </li>
+          <li>
+            <span className="font-mono text-paper">03</span> The Guesser gets two attempts,
+            and one chance to call out a clue as tampered.
+          </li>
+          <li>
+            <span className="font-mono text-paper">04</span> Everything is revealed. Someone
+            is usually furious.
+          </li>
+        </ol>
+      </section>
+    </main>
+  )
 }
