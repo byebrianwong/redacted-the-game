@@ -96,9 +96,31 @@ export interface GameConfig {
 
   /** Sudden-death tiebreaker round deals exactly this many slots. */
   tiebreakSlotCount: number
+
+  /**
+   * How patient the server is about silence from a player, in milliseconds.
+   *
+   * These live here rather than as constants because they are a real gameplay
+   * dial, not an implementation detail. `beginRound` assigns roles only among
+   * connected players, so an over-eager timeout does not merely grey out an
+   * avatar — it changes who clue-gives. The Practice preset relaxes both
+   * dramatically, because a browser throttles background tabs and every tab
+   * but one is in the background when a single person plays every seat.
+   */
+  presence: {
+    /** No heartbeat for this long and the player is shown as "Lost". */
+    heartbeatTimeout: number
+    /**
+     * How long the host must be silent before the room is handed to someone
+     * else. Much longer than `heartbeatTimeout` on purpose: promotion is
+     * permanent, so a locked screen must never cost somebody the host controls.
+     */
+    hostGrace: number
+  }
 }
 
 const SECOND = 1000
+const MINUTE = 60 * SECOND
 
 /**
  * Standard — the tuned default. Everything above traces back to these numbers.
@@ -130,6 +152,43 @@ export const STANDARD_CONFIG: GameConfig = {
   roundsMultiplier: 2,
   wordPool: ['easy', 'medium'],
   tiebreakSlotCount: 3,
+  presence: {
+    heartbeatTimeout: 45 * SECOND,
+    hostGrace: 2 * MINUTE,
+  },
+}
+
+/**
+ * Practice — no clock pressure, and nobody gets dropped for going quiet.
+ *
+ * Built for two situations: a table learning the rules for the first time, and
+ * one person playing every seat across four browser tabs to see what each role
+ * actually looks like.
+ *
+ * The presence numbers are the load-bearing part. Browsers throttle timers in
+ * hidden tabs and may freeze them outright after a few minutes, so in solo
+ * multi-tab play three of your four seats are always "silent". At the standard
+ * 45s timeout they would all be marked Lost, which disables the Start button
+ * and — worse — reassigns roles, because `beginRound` only considers connected
+ * players. Fifteen minutes of patience makes the whole thing work.
+ */
+export const PRACTICE_CONFIG: GameConfig = {
+  ...STANDARD_CONFIG,
+  timers: {
+    deal: 1 * MINUTE,
+    clues: 10 * MINUTE,
+    sabotage: 10 * MINUTE,
+    guess: 10 * MINUTE,
+    reveal: 10 * MINUTE,
+  },
+  points: {
+    ...STANDARD_CONFIG.points,
+    challengeFail: 0, // experiment with the challenge for free while learning
+  },
+  presence: {
+    heartbeatTimeout: 15 * MINUTE,
+    hostGrace: 30 * MINUTE,
+  },
 }
 
 /**
@@ -178,7 +237,9 @@ export const CUTTHROAT_CONFIG: GameConfig = {
   wordPool: ['easy', 'medium', 'hard'],
 }
 
+/** Key order drives the order the lobby renders them in: gentlest first. */
 export const PRESETS = {
+  practice: PRACTICE_CONFIG,
   chill: CHILL_CONFIG,
   standard: STANDARD_CONFIG,
   cutthroat: CUTTHROAT_CONFIG,
@@ -190,6 +251,12 @@ export const PRESET_META: Record<
   PresetName,
   { label: string; tagline: string; detail: string }
 > = {
+  practice: {
+    label: 'Practice',
+    tagline:
+      'No clock pressure. For learning the rules, or playing every seat yourself across browser tabs.',
+    detail: '10-minute phases · free challenges · nobody dropped for going quiet',
+  },
   chill: {
     label: 'Chill',
     tagline: 'Generous clues, no penalty for guessing wrong about tampering.',
@@ -218,6 +285,7 @@ export function resolveConfig(stored: unknown): GameConfig {
     ...partial,
     timers: { ...STANDARD_CONFIG.timers, ...(partial.timers ?? {}) },
     points: { ...STANDARD_CONFIG.points, ...(partial.points ?? {}) },
+    presence: { ...STANDARD_CONFIG.presence, ...(partial.presence ?? {}) },
     slotWeights: partial.slotWeights ?? STANDARD_CONFIG.slotWeights,
   }
 }

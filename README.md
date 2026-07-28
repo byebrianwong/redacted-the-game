@@ -22,6 +22,23 @@ Open `http://localhost:3000`, create a room, and share the four-letter code. To 
 one machine, open the room in several **tabs** — the seat is held in `sessionStorage`,
 which is per-tab, so each tab is a different player.
 
+### Playing every seat yourself
+
+Pick the **Practice** preset in the lobby, then open four tabs. It exists for exactly
+this: ten-minute phases so you are not racing a clock between tabs, and — the part that
+actually matters — presence thresholds stretched to fifteen minutes.
+
+That second one is not cosmetic. Browsers throttle timers in hidden tabs and may freeze
+them entirely after a few minutes, so when one person holds every seat, three of the four
+are always silent. Under the Standard 45-second timeout they would all be marked "Lost",
+which disables the Start button and, worse, quietly reassigns roles — `beginRound` picks
+the Clue-giver and Guesser from connected players only.
+
+What this can and cannot tell you: solo play will surface confusing copy, dead ends, and
+flow problems, and it is a good way to practise writing clues that survive tampering. It
+cannot tell you whether the guess rate is anywhere near the 60–70% target, because a
+Guesser who has already seen the secret word in another tab cannot honestly guess.
+
 ## The secrecy model
 
 This is the part worth understanding, because the whole game rests on it.

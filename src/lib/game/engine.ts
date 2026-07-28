@@ -45,25 +45,9 @@ import { otherTeam, sabotageTeamOf } from './types'
 import { slotIndexOfDisplay } from './view'
 import { validateClueSet } from './validation'
 
-/**
- * A player is shown as "Lost" after this long without a heartbeat.
- *
- * Generous on purpose. People put their phone face-down between their turns,
- * and a backgrounded browser tab gets its timers throttled hard — a tab that is
- * polling every 1.2s in the foreground may not fire for a minute once it is
- * hidden. Anything tighter marks half the table as disconnected mid-game.
- */
-export const HEARTBEAT_TIMEOUT_MS = 45_000
-
-/**
- * How long the host has to be gone before the room is handed to someone else.
- *
- * Deliberately much longer than the timeout above, because promotion is
- * permanent: the original host does not get the room back when they return. A
- * locked screen should never cost somebody the host controls, so this waits
- * until they are properly gone rather than briefly away.
- */
-export const HOST_GRACE_MS = 120_000
+// Presence thresholds are per-room, read from `room.config.presence`. See the
+// comment on `GameConfig.presence` for why they are a gameplay dial rather
+// than a constant.
 
 export const MAX_PLAYERS = 10
 
@@ -228,10 +212,11 @@ export async function reconcilePresence(deps: Deps, room: Room): Promise<Player[
   const { store, now } = deps
   const players = await store.listPlayers(room.id)
   const timestamp = now()
+  const { heartbeatTimeout, hostGrace } = resolveConfig(room.config).presence
   const result: Player[] = []
 
   for (const player of players) {
-    const alive = timestamp - player.lastSeen <= HEARTBEAT_TIMEOUT_MS
+    const alive = timestamp - player.lastSeen <= heartbeatTimeout
     if (alive !== player.connected) {
       result.push(await store.updatePlayer(player.id, { connected: alive }))
     } else {
@@ -240,7 +225,7 @@ export async function reconcilePresence(deps: Deps, room: Room): Promise<Player[
   }
 
   const host = result.find((p) => p.id === room.hostId)
-  const hostGone = !host || timestamp - host.lastSeen > HOST_GRACE_MS
+  const hostGone = !host || timestamp - host.lastSeen > hostGrace
   if (hostGone) {
     // Auto-promote the longest-connected player.
     const heir = result

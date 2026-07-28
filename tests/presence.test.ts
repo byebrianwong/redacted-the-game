@@ -12,12 +12,15 @@ import {
   joinRoom,
   reconcilePresence,
   heartbeat,
-  HEARTBEAT_TIMEOUT_MS,
-  HOST_GRACE_MS,
   type Deps,
 } from '@/lib/game/engine'
+import { PRACTICE_CONFIG, STANDARD_CONFIG } from '@/config/gameConfig'
 import { createMemoryStore } from '@/lib/store/memory'
 import type { GameStore } from '@/lib/store/types'
+
+// Rooms created below use the default preset, so these are the live thresholds.
+const HEARTBEAT_TIMEOUT_MS = STANDARD_CONFIG.presence.heartbeatTimeout
+const HOST_GRACE_MS = STANDARD_CONFIG.presence.hostGrace
 
 let store: GameStore
 let clock: number
@@ -123,5 +126,57 @@ describe('host handover', () => {
 
     await reconcilePresence(deps, room)
     expect((await store.getRoomById(room.id))!.hostId).toBe(cara.id)
+  })
+})
+
+describe('practice preset — one person, four browser tabs', () => {
+  /**
+   * The scenario this preset exists for: every seat but the visible one is a
+   * hidden tab whose timers the browser has throttled or frozen. Under the
+   * Standard thresholds those seats go Lost, which does not merely grey out an
+   * avatar — `beginRound` picks roles from connected players only, so it would
+   * silently reassign who clue-gives.
+   */
+  async function practiceRoom() {
+    const { room } = await createRoom(deps, {
+      name: 'Ana',
+      avatar: '🕵️',
+      preset: 'practice',
+    })
+    for (const name of ['Ben', 'Cara', 'Dan']) {
+      clock += 1_000
+      await joinRoom(deps, { code: room.code, name, avatar: '🦊' })
+    }
+    return (await store.getRoomById(room.id))!
+  }
+
+  it('keeps silent tabs connected well past the Standard timeout', async () => {
+    const room = await practiceRoom()
+    expect(room.config.presence.heartbeatTimeout).toBe(
+      PRACTICE_CONFIG.presence.heartbeatTimeout,
+    )
+
+    // Five minutes of silence — long dead under Standard, fine here.
+    clock += 5 * 60_000
+    const players = await reconcilePresence(deps, room)
+    expect(players.every((p) => p.connected)).toBe(true)
+    expect(clock - room.createdAt).toBeGreaterThan(HEARTBEAT_TIMEOUT_MS)
+  })
+
+  it('leaves the host in place across a long solo session', async () => {
+    const room = await practiceRoom()
+    const hostBefore = room.hostId
+
+    clock += 12 * 60_000 // past Standard's host grace, inside Practice's
+    await reconcilePresence(deps, room)
+
+    expect((await store.getRoomById(room.id))!.hostId).toBe(hostBefore)
+  })
+
+  it('still eventually drops a genuinely abandoned tab', async () => {
+    const room = await practiceRoom()
+    clock += PRACTICE_CONFIG.presence.heartbeatTimeout + 60_000
+    const players = await reconcilePresence(deps, room)
+    expect(players.every((p) => !p.connected)).toBe(true)
   })
 })
