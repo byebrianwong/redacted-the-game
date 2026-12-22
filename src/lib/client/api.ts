@@ -23,6 +23,10 @@ async function request<T>(
   const seat = loadSeat(code)
 
   const response = await fetch(path, {
+    // Without this, Chrome runs requests for the same address one at a time so
+    // they can share its cache. On the four-player page all four panels ask for
+    // the same address, so each one would wait for the others.
+    cache: 'no-store',
     ...rest,
     headers: {
       'content-type': 'application/json',

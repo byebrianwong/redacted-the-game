@@ -10,6 +10,7 @@ import type {
   TamperAction,
   Team,
 } from '@/lib/game/types'
+import { ROOM_CHANGED, roomChannel } from '@/lib/realtime'
 import type { GameStore, RoundGuard } from './types'
 
 /**
@@ -489,9 +490,9 @@ class SupabaseStore implements GameStore {
   }
 
   /**
-   * Contentless nudge over Realtime broadcast. Clients react by refetching
-   * their own role-shaped view — no game data travels on this channel, which
-   * is why broadcast is used here instead of postgres_changes.
+   * Tell every phone in the room that something changed. The message carries no
+   * game data. Each phone then fetches its own view, so nobody receives anything
+   * they should not see.
    */
   async notify(roomId: string): Promise<void> {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -504,7 +505,7 @@ class SupabaseStore implements GameStore {
         headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
         body: JSON.stringify({
           messages: [
-            { topic: `redacted:${roomId}`, event: 'changed', payload: { at: Date.now() } },
+            { topic: roomChannel(roomId), event: ROOM_CHANGED, payload: { at: Date.now() } },
           ],
         }),
       })

@@ -151,6 +151,11 @@ export interface RoundView {
 }
 
 export interface RoomView {
+  /**
+   * Names the channel for the "this room changed" signal. Not a secret: every
+   * player's own seat token already contains it.
+   */
+  id: string
   code: string
   status: Room['status']
   hostId: string
@@ -410,6 +415,7 @@ export function buildRoomView({
 }): RoomView {
   const me = players.find((p) => p.id === viewerId) ?? null
   return {
+    id: room.id,
     code: room.code,
     status: room.status,
     hostId: room.hostId,
