@@ -90,6 +90,40 @@ body {
   }
 }
 
+/* --- four-player page ----------------------------------------------------- */
+
+/* One player's screen, in an iframe. The game needs about 320px of width. Four
+   panels side by side get less than that on a smaller laptop, so the iframe is
+   laid out wider than its panel and scaled down to fit. `--fit` is the scale at
+   each window width. */
+.solo-frame {
+  --fit: 1;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% / var(--fit));
+  height: calc(100% / var(--fit));
+  transform: scale(var(--fit));
+  transform-origin: 0 0;
+}
+
+@media (min-width: 64rem) {
+  .solo-frame {
+    --fit: 0.75;
+  }
+}
+
+@media (min-width: 75rem) {
+  .solo-frame {
+    --fit: 0.875;
+  }
+}
+
+@media (min-width: 87.5rem) {
+  .solo-frame {
+    --fit: 1;
+  }
+}
+
 /* --- documents ---------------------------------------------------------- */
 
 .doc {

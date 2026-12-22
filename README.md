@@ -24,20 +24,37 @@ which is per-tab, so each tab is a different player.
 
 ### Playing every seat yourself
 
-Pick the **Practice** preset in the lobby, then open four tabs. It exists for exactly
-this: ten-minute phases so you are not racing a clock between tabs, and — the part that
-actually matters — presence thresholds stretched to fifteen minutes.
+Press **Play all four seats** on the home page. It creates a room with the Practice
+preset, seats Ana, Ben, Cara and Dan, and opens `/solo/CODE` with all four screens in
+one tab.
 
-That second one is not cosmetic. Browsers throttle timers in hidden tabs and may freeze
-them entirely after a few minutes, so when one person holds every seat, three of the four
-are always silent. Under the Standard 45-second timeout they would all be marked "Lost",
-which disables the Start button and, worse, quietly reassigns roles — `beginRound` picks
-the Clue-giver and Guesser from connected players only.
+- **Each panel is the real game screen** for one player, the same one a phone shows.
+  You play by clicking and typing in the panels.
+- **The panel that has to act has an amber header** that says what to do. The line at
+  the top of the page names the same player.
+- **All four panels show side by side** when the window is at least 1024px wide. Below
+  1400px they are scaled down a little so nothing is cut off. Below 1024px you see one
+  at a time. The buttons at the top switch player and mark who has to act.
+- **Refreshing keeps all four seats.** Closing the tab loses them, because they are
+  stored in that tab's `sessionStorage`.
+- **Sounds play once**, not four times.
 
-What this can and cannot tell you: solo play will surface confusing copy, dead ends, and
-flow problems, and it is a good way to practise writing clues that survive tampering. It
-cannot tell you whether the guess rate is anywhere near the 60–70% target, because a
-Guesser who has already seen the secret word in another tab cannot honestly guess.
+The Practice preset gives each phase ten minutes, except the one minute everyone gets to
+read their role. It also waits fifteen minutes before it marks a quiet player as "Lost",
+so you can look at another tab for a while. Browsers slow down timers in hidden tabs, and
+under the Standard 45-second limit all four players could be marked Lost. That disables
+the Start button, and roles are only given to connected players.
+
+How it works: each panel is an iframe at `/solo/CODE/seat/1` to `/seat/4`. An iframe reads
+its own seat from storage and pins it (`pinSeat` in `src/lib/client/session.ts`) before it
+makes any request. Every request then carries that player's token, so the server sends each
+panel only what that player may see. A panel tells the page its team, role, phase and next
+action, and nothing about the word or the clues.
+
+What this can and cannot tell you: solo play will show you confusing copy, dead ends and
+flow problems. It is also a good way to practise writing clues that survive tampering. It
+cannot tell you whether the guess rate is near the 60–70% target, because you have already
+seen the secret word in another panel and cannot honestly guess.
 
 ## The secrecy model
 
@@ -124,7 +141,7 @@ Three presets ship: Chill, Standard, Cutthroat.
 npm test
 ```
 
-122 tests. Unit coverage for guess matching (including the plural cases named in the
+141 tests. Unit coverage for guess matching (including the plural cases named in the
 spec), clue validation, tamper application, scoring, role rotation, and superlatives —
 plus an integration suite that drives a full round through the **real route handlers**
 with no database, asserting both the game outcome and that each role's raw response body

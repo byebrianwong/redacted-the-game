@@ -1,6 +1,8 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
+import type { RoomView } from '@/lib/game/view'
 import { useRoom } from '@/lib/client/useRoom'
 import { JoinPanel } from '@/components/JoinPanel'
 import { Lobby } from '@/components/Lobby'
@@ -18,9 +20,22 @@ import { ErrorNote, Stamp, TeamBadge } from '@/components/ui'
  * handed the same `RoomView`, which the server already shaped for this specific
  * player — the components never decide what to hide, only how to show what they
  * were given.
+ *
+ * `onView` is optional. The four-player page passes it to learn each player's
+ * role and whether they need to act.
  */
-export function RoomClient({ code }: { code: string }) {
+export function RoomClient({
+  code,
+  onView,
+}: {
+  code: string
+  onView?: (view: RoomView) => void
+}) {
   const { view, error, needsSeat, missing, refresh } = useRoom(code)
+
+  useEffect(() => {
+    if (view) onView?.(view)
+  }, [view, onView])
 
   if (missing) {
     return (
