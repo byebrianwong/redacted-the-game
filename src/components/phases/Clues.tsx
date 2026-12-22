@@ -130,7 +130,7 @@ function ClueWriter({ view, onDone }: { view: RoomView; onDone: () => void }) {
                 />
               </label>
               {message && (
-                <p className="mt-1 pl-10 text-xs text-stamp-red" role="alert">
+                <p className="mt-1 pl-10 text-xs text-red-text" role="alert">
                   {message}
                 </p>
               )}

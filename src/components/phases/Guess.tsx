@@ -45,7 +45,7 @@ function ClueList({
                     {clue.text}
                   </span>
                   {clue.revealedOriginal && (
-                    <span className="ml-2 text-stamp-red">{clue.revealedOriginal}</span>
+                    <span className="ml-2 text-red-text">{clue.revealedOriginal}</span>
                   )}
                 </span>
               )}
@@ -183,7 +183,7 @@ function GuessDesk({ view, onDone }: { view: RoomView; onDone: () => void }) {
               <span className="flex-1 font-mono text-base text-paper">{g.text}</span>
               <span
                 className="text-xs uppercase tracking-[0.16em]"
-                style={{ color: g.correct ? '#5fa877' : 'var(--color-stamp-red)' }}
+                style={{ color: g.correct ? '#5fa877' : 'var(--color-red-text)' }}
               >
                 {g.correct ? 'Correct' : 'No'}
               </span>
@@ -323,7 +323,7 @@ function SaboteurWatch({ view }: { view: RoomView }) {
               <span className="flex-1 font-mono text-base text-paper">{g.text}</span>
               <span
                 className="text-xs uppercase tracking-[0.16em]"
-                style={{ color: g.correct ? '#5fa877' : 'var(--color-stamp-red)' }}
+                style={{ color: g.correct ? '#5fa877' : 'var(--color-red-text)' }}
               >
                 {g.correct ? 'Correct' : 'No'}
               </span>

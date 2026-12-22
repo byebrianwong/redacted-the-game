@@ -87,7 +87,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
                         <span className="text-typewriter line-through opacity-45">
                           {clue.originalText}
                         </span>
-                        <span className="ml-2 text-xs uppercase tracking-[0.16em] text-stamp-red">
+                        <span className="ml-2 text-xs uppercase tracking-[0.16em] text-red-text">
                           erased
                         </span>
                       </>
@@ -97,7 +97,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
                           {clue.originalText}
                         </span>
                         <span className="mx-2 text-typewriter-soft">→</span>
-                        <span className="text-stamp-red">{clue.displayedText}</span>
+                        <span className="text-red-text">{clue.displayedText}</span>
                       </>
                     ) : (
                       <span className="text-typewriter">{clue.originalText}</span>
@@ -105,7 +105,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
                   </span>
 
                   {clue.wasMoved && !clue.wasErased && !clue.wasSwapped && (
-                    <span className="text-[0.625rem] uppercase tracking-[0.16em] text-stamp-red">
+                    <span className="text-[0.625rem] uppercase tracking-[0.16em] text-red-text">
                       moved
                     </span>
                   )}
@@ -144,7 +144,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
                 <span
                   className="text-xs uppercase tracking-[0.16em]"
                   style={{
-                    color: g.correct ? '#2f6b4f' : 'var(--color-stamp-red)',
+                    color: g.correct ? '#2f6b4f' : 'var(--color-red-text)',
                   }}
                 >
                   {g.correct ? 'Correct' : 'No'}
