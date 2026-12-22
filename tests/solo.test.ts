@@ -174,7 +174,14 @@ describe('opening the four-player page', () => {
     const view = await stateOf(seats[0])
     expect(view.preset).toBe('practice')
     expect(view.hostId).toBe(seats[0].playerId)
-    expect(view.players.map((p) => p.team)).toEqual(['red', 'blue', 'red', 'blue'])
+    // Checked by name, not by position. In a test two players can join in the same
+    // millisecond, and then their order in the list is random.
+    expect(Object.fromEntries(view.players.map((p) => [p.name, p.team]))).toEqual({
+      Ana: 'red',
+      Ben: 'blue',
+      Cara: 'red',
+      Dan: 'blue',
+    })
     expect(new Set(view.players.map((p) => p.avatar)).size).toBe(4)
   })
 
