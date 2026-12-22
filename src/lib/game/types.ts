@@ -146,6 +146,11 @@ export interface RoundOutcome {
   winningAttempt: number | null
   /** Clue-giver submitted zero valid clues — round was forfeited at DEAL. */
   forfeited: boolean
+  /**
+   * The host skipped this round. It scores nothing and does not count toward
+   * the end-of-game awards. Missing on rounds that were not skipped.
+   */
+  skipped?: boolean
   awards: ScoreAward[]
   delta: Record<Team, number>
 }
