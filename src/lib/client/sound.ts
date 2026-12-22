@@ -12,6 +12,22 @@
 let context: AudioContext | null = null
 let enabled = true
 
+export type Sound = 'tick' | 'stamp'
+
+let handOff: ((sound: Sound) => void) | null = null
+
+/**
+ * Pass sounds to `fn` instead of playing them here. Pass `null` to undo.
+ *
+ * The four-player page uses this. All four panels make the same sound at the
+ * same moment, so one panel passes its sounds up to the page and the other
+ * three drop theirs. The page plays them because a click in any panel unlocks
+ * audio for the page, but not for the other panels.
+ */
+export function handOffSounds(fn: ((sound: Sound) => void) | null): void {
+  handOff = fn
+}
+
 function ensureContext(): AudioContext | null {
   if (typeof window === 'undefined' || !enabled) return null
   if (!context) {
@@ -45,6 +61,7 @@ export function isSoundEnabled(): boolean {
 
 /** Short, dry, clock-like. One per second over the final stretch. */
 export function playTick(): void {
+  if (handOff) return handOff('tick')
   const ctx = ensureContext()
   if (!ctx) return
 
@@ -62,6 +79,7 @@ export function playTick(): void {
 
 /** A rubber stamp hitting paper: a low thud plus a short noise slap. */
 export function playStamp(): void {
+  if (handOff) return handOff('stamp')
   const ctx = ensureContext()
   if (!ctx) return
 

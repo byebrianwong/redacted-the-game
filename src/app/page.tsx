@@ -1,4 +1,5 @@
 import { JoinPanel } from '@/components/JoinPanel'
+import { SoloStart } from '@/components/SoloStart'
 import { Stamp } from '@/components/ui'
 
 export default function Home() {
@@ -23,6 +24,16 @@ export default function Home() {
       </header>
 
       <JoinPanel />
+
+      <section className="mt-10 border-t border-ink-line pt-6">
+        <h2 className="text-[0.625rem] uppercase tracking-[0.2em] text-paper-edge">
+          On your own?
+        </h2>
+        <p className="mt-3 mb-4 text-sm leading-relaxed text-paper-edge">
+          Play four players yourself. All four screens open in this tab, with long timers.
+        </p>
+        <SoloStart />
+      </section>
 
       <section className="mt-10 border-t border-ink-line pt-6">
         <h2 className="text-[0.625rem] uppercase tracking-[0.2em] text-paper-edge">
