@@ -97,7 +97,7 @@ function ClueSheet({
               ) : (
                 <span
                   className={`flex-1 font-mono text-lg tracking-wide ${
-                    replacement ? 'text-stamp-blue' : 'text-typewriter'
+                    replacement ? 'text-blue-text' : 'text-typewriter'
                   }`}
                 >
                   {replacement ?? clue.text}
@@ -314,7 +314,7 @@ function SabotageDesk({ view, onDone }: { view: RoomView; onDone: () => void }) 
               <button
                 type="button"
                 onClick={() => setQueued(queued.filter((_, j) => j !== i))}
-                className="text-stamp-red"
+                className="text-red-text"
                 aria-label={`Remove ${action.type}`}
               >
                 ✕
@@ -396,7 +396,7 @@ function SabotageDesk({ view, onDone }: { view: RoomView; onDone: () => void }) 
                 maxLength={20}
               />
               {swapCheck && !swapCheck.ok && (
-                <p className="text-xs text-stamp-red" role="alert">
+                <p className="text-xs text-red-text" role="alert">
                   {swapCheck.message}
                 </p>
               )}

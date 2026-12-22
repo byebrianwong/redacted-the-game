@@ -123,7 +123,7 @@ export function Timer({ deadline, label }: { deadline: number; label?: string })
           className="h-full transition-[width] duration-300 ease-linear"
           style={{
             width: `${pct}%`,
-            backgroundColor: urgent ? 'var(--color-stamp-red)' : 'var(--color-amber)',
+            backgroundColor: urgent ? 'var(--color-red-text)' : 'var(--color-amber)',
           }}
         />
       </div>
@@ -131,7 +131,7 @@ export function Timer({ deadline, label }: { deadline: number; label?: string })
         className={`w-10 text-right font-mono text-lg font-semibold tabular-nums ${
           urgent ? 'animate-warn' : ''
         }`}
-        style={{ color: urgent ? 'var(--color-stamp-red)' : 'var(--color-amber)' }}
+        style={{ color: urgent ? 'var(--color-red-text)' : 'var(--color-amber)' }}
       >
         {seconds}
       </span>
@@ -166,17 +166,18 @@ export function PlayerChip({
   note?: string
   highlight?: boolean
 }) {
+  // Fade the player, but not the "Lost" label, which has to stay readable.
+  const faded = player.connected ? '' : 'opacity-45'
   return (
     <div
       className="flex items-center gap-2.5 border px-2.5 py-2"
       style={{
         borderColor: highlight ? 'var(--color-amber)' : 'var(--color-ink-line)',
         backgroundColor: highlight ? 'rgba(217,160,43,0.08)' : 'var(--color-ink-raised)',
-        opacity: player.connected ? 1 : 0.45,
       }}
     >
-      <span className="text-xl leading-none">{player.avatar}</span>
-      <span className="min-w-0 flex-1">
+      <span className={`text-xl leading-none ${faded}`}>{player.avatar}</span>
+      <span className={`min-w-0 flex-1 ${faded}`}>
         <span className="block truncate text-sm text-paper">{player.name}</span>
         {note && (
           <span className="block text-[0.625rem] uppercase tracking-[0.16em] text-paper-edge">
@@ -185,7 +186,7 @@ export function PlayerChip({
         )}
       </span>
       {!player.connected && (
-        <span className="text-[0.625rem] uppercase tracking-[0.14em] text-stamp-red">
+        <span className="text-[0.625rem] uppercase tracking-[0.14em] text-red-text">
           Lost
         </span>
       )}

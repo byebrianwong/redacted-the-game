@@ -50,7 +50,7 @@ export function HostControls({ view, onChange }: { view: RoomView; onChange: () 
   return (
     <div className="mt-8 border-t border-ink-line pt-4">
       {dropped.length > 0 && !open && (
-        <p className="mb-2 text-xs text-stamp-red">
+        <p className="mb-2 text-xs text-red-text">
           {dropped.map((p) => p.name).join(' and ')}{' '}
           {dropped.length === 1 ? 'has' : 'have'} dropped out.
         </p>

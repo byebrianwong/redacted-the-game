@@ -26,6 +26,10 @@
 
   --color-stamp-red: #a81e12;
   --color-stamp-blue: #14507e;
+  /* Red and blue for text and labels. These are for the dark background, where
+     the two stamp colours above are too dark to read. `.doc` changes them back. */
+  --color-red-text: #e5674f;
+  --color-blue-text: #5fa6dc;
   --color-amber: #d9a02b;
   --color-classified: #7a1109;
 
@@ -127,6 +131,9 @@ body {
 /* --- documents ---------------------------------------------------------- */
 
 .doc {
+  /* On cream paper the dark stamp colours are the readable ones. */
+  --color-red-text: var(--color-stamp-red);
+  --color-blue-text: var(--color-stamp-blue);
   position: relative;
   background-color: var(--color-paper);
   color: var(--color-typewriter);
@@ -193,10 +200,10 @@ body {
 }
 
 .stamp-red {
-  color: var(--color-stamp-red);
+  color: var(--color-red-text);
 }
 .stamp-blue {
-  color: var(--color-stamp-blue);
+  color: var(--color-blue-text);
 }
 .stamp-ink {
   color: var(--color-typewriter);
