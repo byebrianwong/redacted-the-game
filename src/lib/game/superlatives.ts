@@ -67,8 +67,10 @@ export function computeSuperlatives(
   }
 
   for (const { round, actions, challenge } of history) {
-    // Skipped rounds carry no awards and should not distort anyone's record.
-    if (!round.outcome) continue
+    // Ignore rounds with no result, and rounds the host skipped. A skipped round
+    // is stored with `correct: false`, so without this check the Lead Saboteur
+    // would get credit for winning it.
+    if (!round.outcome || round.outcome.skipped) continue
 
     const { outcome } = round
     const giver = get(round.clueGiverId)

@@ -29,7 +29,7 @@ import { gameError } from './errors'
 import { guessMatches } from './matching'
 import { applyTamper, validateSabotage, type DraftAction } from './sabotage'
 import { assignRoles, pickSlotCount, teamRoster, canStartGame } from './rotation'
-import { scoreRound, totalRoundsFor } from './scoring'
+import { endsAfterThisRound, scoreRound, totalRoundsFor } from './scoring'
 import type {
   Challenge,
   Clue,
@@ -822,23 +822,22 @@ async function startNextRoundOrEnd(deps: Deps, room: Room): Promise<void> {
   const round = await store.getCurrentRound(room.id)
   if (!round) return
 
-  const regulationDone = fresh.roundNumber >= fresh.totalRounds
-  const tied = fresh.scores.red === fresh.scores.blue
-
   // Claim the transition out of REVEAL. Whoever wins this compare-and-set is
   // the only caller that may create the next round, so a room full of clients
   // all pinging "the reveal timer expired" produces exactly one new round.
   const claimed = await store.updateRound(round.id, { phase: 'game_over' }, { phase: 'reveal' })
   if (!claimed) return
 
-  if (regulationDone && !tied) {
+  if (endsAfterThisRound(fresh)) {
     await store.updateRoom(room.id, { status: 'finished' })
     return
   }
 
-  // Regulation is over but it is level: sudden death, a 3-clue deal, repeated
-  // until somebody is actually ahead.
-  await beginRound(deps, room.id, { isTiebreak: regulationDone && tied })
+  // If the scheduled rounds are done, the scores must be level. Play sudden
+  // death, a 3-clue deal, and repeat until one team is ahead.
+  await beginRound(deps, room.id, {
+    isTiebreak: fresh.roundNumber >= fresh.totalRounds,
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -867,7 +866,7 @@ export async function skipRound(
       actionTypes: ['pass'],
       forfeited: true,
     })
-    const zeroed = { ...outcome, awards: [], delta: { red: 0, blue: 0 } }
+    const zeroed = { ...outcome, skipped: true, awards: [], delta: { red: 0, blue: 0 } }
 
     await store.updateRound(round.id, {
       phase: 'reveal',

@@ -32,6 +32,7 @@ function history({
   actionTypes = ['swap'] as TamperActionType[],
   challenge = null as { successful: boolean } | null,
   forfeited = false,
+  skipped = undefined as boolean | undefined,
 }): RoundHistory {
   const outcome: RoundOutcome = {
     guessingTeam: 'red',
@@ -39,6 +40,7 @@ function history({
     correct,
     winningAttempt: correct ? winningAttempt : null,
     forfeited,
+    skipped,
     awards: [],
     delta: { red: 0, blue: 0 },
   }
@@ -136,10 +138,34 @@ describe('computeSuperlatives', () => {
     expect(awards.find((a) => a.title === 'Sharpest eye')).toBeUndefined()
   })
 
-  it('ignores skipped rounds, which carry no outcome', () => {
-    const skipped = history({ guesserId: 'p2', challenge: { successful: false } })
-    skipped.round.outcome = null
-    expect(computeSuperlatives([skipped], players)).toEqual([])
+  it('ignores rounds that have no outcome', () => {
+    const unfinished = history({ guesserId: 'p2', challenge: { successful: false } })
+    unfinished.round.outcome = null
+    expect(computeSuperlatives([unfinished], players)).toEqual([])
+  })
+
+  it('gives nobody an award for a round the host skipped', () => {
+    // Skipped late in the round, after a tamper and a failed challenge.
+    const skipped = history({
+      correct: false,
+      forfeited: true,
+      skipped: true,
+      actionTypes: ['swap', 'erase'],
+      challenge: { successful: false },
+    })
+    expect(computeSuperlatives([skipped, skipped, skipped], players)).toEqual([])
+  })
+
+  it('still credits the saboteur for a real forfeit', () => {
+    const forfeit = history({
+      leadSaboteurId: 'p3',
+      correct: false,
+      forfeited: true,
+      actionTypes: [],
+    })
+    expect(computeSuperlatives([forfeit], players).map((a) => [a.title, a.playerName])).toEqual([
+      ['Most ruthless saboteur', 'Cara'],
+    ])
   })
 
   it('gives each player at most one award so the table shares the spotlight', () => {

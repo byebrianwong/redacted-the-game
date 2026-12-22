@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { endsAfterThisRound } from '@/lib/game/scoring'
 import type { RoomView } from '@/lib/game/view'
 import { api } from '@/lib/client/api'
 import { playStamp } from '@/lib/client/sound'
@@ -26,7 +27,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
 
   const outcome = reveal.outcome
   const isHost = view.me?.id === view.hostId
-  const lastRound = view.roundNumber >= view.totalRounds
+  const gameEnds = endsAfterThisRound(view)
 
   const next = async () => {
     setAdvancing(true)
@@ -41,7 +42,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
   return (
     <div className="space-y-5">
       <div className="text-center">
-        <Stamp tone={outcome?.correct ? 'ink' : 'red'} animate className="!text-base">
+        <Stamp tone={outcome?.correct ? 'success' : 'red'} animate className="!text-base">
           {outcome?.forfeited
             ? 'Round forfeited'
             : outcome?.correct
@@ -180,7 +181,7 @@ export function Reveal({ view, onDone }: { view: RoomView; onDone: () => void })
 
       {isHost ? (
         <button className="btn btn-primary w-full" onClick={() => void next()} disabled={advancing}>
-          {advancing ? '…' : lastRound ? 'Final scores' : 'Next round'}
+          {advancing ? '…' : gameEnds ? 'Final scores' : 'Next round'}
         </button>
       ) : (
         <p className="text-center text-sm text-paper-edge">

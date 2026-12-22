@@ -167,7 +167,10 @@ body {
 .stamp-ink {
   color: var(--color-typewriter);
 }
-/* Legible on the dark chrome, where an ink stamp would vanish. */
+/* For the dark background, where an ink stamp cannot be read. */
+.stamp-paper {
+  color: var(--color-paper-edge);
+}
 .stamp-success {
   color: #6fbf8c;
 }

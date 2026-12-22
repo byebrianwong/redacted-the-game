@@ -189,7 +189,7 @@ export function Lobby({ view, onChange }: { view: RoomView; onChange: () => void
         </>
       ) : (
         <div className="text-center">
-          <Stamp tone="ink">Awaiting host</Stamp>
+          <Stamp tone="paper">Awaiting host</Stamp>
         </div>
       )}
     </div>

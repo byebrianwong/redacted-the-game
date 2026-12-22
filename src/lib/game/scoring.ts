@@ -8,6 +8,7 @@ import type { GameConfig } from '@/config/gameConfig'
 import type {
   Challenge,
   Guess,
+  Room,
   RoundOutcome,
   ScoreAward,
   TamperActionType,
@@ -115,6 +116,21 @@ export function scoreRound({
     awards,
     delta,
   }
+}
+
+/**
+ * Whether the game ends after the current round. It ends once every scheduled
+ * round is done and one team is ahead. Level scores lead to sudden death.
+ *
+ * Only correct once the current round has been scored. The engine and the
+ * Reveal button both use this, so the button always matches what happens next.
+ */
+export function endsAfterThisRound({
+  roundNumber,
+  totalRounds,
+  scores,
+}: Pick<Room, 'roundNumber' | 'totalRounds' | 'scores'>): boolean {
+  return roundNumber >= totalRounds && scores.red !== scores.blue
 }
 
 /** Total rounds for a game: roundsMultiplier x players on the larger team. */

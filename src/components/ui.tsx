@@ -15,10 +15,11 @@ export function Stamp({
 }: {
   children: React.ReactNode
   /**
-   * `ink` is near-black and only legible on paper. On the dark app chrome use
-   * `red`, `blue`, or `success` — an ink stamp there disappears.
+   * `ink` is near-black, so use it only on paper-coloured documents. On the
+   * dark background use `paper` for a neutral stamp, or `red`, `blue` or
+   * `success`.
    */
-  tone?: 'red' | 'blue' | 'ink' | 'success'
+  tone?: 'red' | 'blue' | 'ink' | 'paper' | 'success'
   className?: string
   animate?: boolean
 }) {
@@ -29,7 +30,9 @@ export function Stamp({
         ? 'stamp-ink'
         : tone === 'success'
           ? 'stamp-success'
-          : 'stamp-red'
+          : tone === 'paper'
+            ? 'stamp-paper'
+            : 'stamp-red'
   return (
     <span className={`stamp ${toneClass} ${animate ? 'animate-stamp' : ''} ${className}`}>
       {children}
@@ -202,7 +205,7 @@ export function WaitingRoom({
 }) {
   return (
     <div className="space-y-5">
-      <Stamp tone="ink">Standby</Stamp>
+      <Stamp tone="paper">Standby</Stamp>
       <div
         className="relative overflow-hidden border p-6"
         style={{ borderColor: 'var(--color-ink-line)', backgroundColor: 'var(--color-ink-raised)' }}
